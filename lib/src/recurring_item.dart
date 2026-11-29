@@ -1,0 +1,43 @@
+enum Frequency { weekly, biweekly, monthly }
+
+/// A repeating income (positive amount) or bill (negative amount).
+class RecurringItem {
+  RecurringItem({
+    required this.name,
+    required this.amount,
+    required this.frequency,
+    required this.firstDate,
+  });
+
+  final String name;
+  final double amount;
+  final Frequency frequency;
+  final DateTime firstDate;
+
+  /// True if the item is charged or paid on [day].
+  bool occursOn(DateTime day) {
+    final d = DateTime(day.year, day.month, day.day);
+    final start = DateTime(firstDate.year, firstDate.month, firstDate.day);
+    if (d.isBefore(start)) return false;
+    switch (frequency) {
+      case Frequency.weekly:
+        return _daysBetween(start, d) % 7 == 0;
+      case Frequency.biweekly:
+        return _daysBetween(start, d) % 14 == 0;
+      case Frequency.monthly:
+        return d.day == _clampedDay(start.day, d.year, d.month);
+    }
+  }
+}
+
+int _daysBetween(DateTime a, DateTime b) {
+  final utcA = DateTime.utc(a.year, a.month, a.day);
+  final utcB = DateTime.utc(b.year, b.month, b.day);
+  return utcB.difference(utcA).inDays;
+}
+
+// A bill due on the 31st falls on the last day of shorter months.
+int _clampedDay(int day, int year, int month) {
+  final lastDay = DateTime(year, month + 1, 0).day;
+  return day > lastDay ? lastDay : day;
+}
