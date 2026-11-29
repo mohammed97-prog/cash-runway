@@ -1,0 +1,29 @@
+# cash-runway
+
+Shows how long your money lasts. Enter your balance plus recurring income and bills, and the app projects the balance day by day and tells you the first day it would go below zero.
+
+## Status
+
+Work in progress. The projection logic is done and tested. The Flutter screens are being added over the next days.
+
+## What works now
+
+- Weekly, biweekly and monthly recurring items
+- Monthly items on the 29th to 31st move to the last day of shorter months
+- Day by day balance projection over a chosen horizon (90 days by default)
+- First shortfall date and lowest balance
+
+## Run the tests
+
+```
+dart pub get
+dart test
+```
+
+The logic in `lib/src` has no Flutter dependency, so the tests run with the plain Dart SDK.
+
+## Planned
+
+- Flutter UI to add and edit items
+- Balance chart
+- Local storage
