@@ -12,6 +12,7 @@ Work in progress. The projection logic is done and tested. The Flutter screens a
 - Monthly items on the 29th to 31st move to the last day of shorter months
 - Day by day balance projection over a chosen horizon (90 days by default)
 - First shortfall date and lowest balance
+- Monthly summary report: opening balance, income, expenses and closing balance per month, rendered as a text table
 
 ## Run the tests
 
@@ -24,6 +25,6 @@ The logic in `lib/src` has no Flutter dependency, so the tests run with the plai
 
 ## Planned
 
-- Flutter UI to add and edit items
+- Flutter UI to add and edit items and show the report
 - Balance chart
 - Local storage
