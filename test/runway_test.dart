@@ -71,4 +71,46 @@ void main() {
       expect(runway.firstShortfall, isNull);
     });
   });
+
+  group('runway helpers', () {
+    test('firstDayBelow works with a safety buffer', () {
+      final runway = project(
+        startingBalance: 300,
+        start: DateTime(2026, 3, 1),
+        horizonDays: 10,
+        items: [
+          RecurringItem(
+            name: 'Rent',
+            amount: -250,
+            frequency: Frequency.monthly,
+            firstDate: DateTime(2026, 3, 5),
+          ),
+        ],
+      );
+      expect(runway.firstShortfall, isNull);
+      expect(runway.firstDayBelow(0), isNull);
+      expect(runway.firstDayBelow(100), DateTime(2026, 3, 5));
+    });
+
+    test('toCsv writes a header and one line per day', () {
+      final runway = project(
+        startingBalance: 100,
+        start: DateTime(2026, 3, 1),
+        horizonDays: 3,
+        items: [
+          RecurringItem(
+            name: 'Gym',
+            amount: -10,
+            frequency: Frequency.weekly,
+            firstDate: DateTime(2026, 3, 1),
+          ),
+        ],
+      );
+      final lines = runway.toCsv().trim().split('\n');
+      expect(lines.length, 4);
+      expect(lines.first, 'date,balance');
+      expect(lines[1], '2026-03-01,90.00');
+      expect(lines[3], '2026-03-03,90.00');
+    });
+  });
 }
