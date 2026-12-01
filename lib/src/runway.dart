@@ -22,7 +22,32 @@ class Runway {
 
   double get lowestBalance =>
       days.map((d) => d.balance).reduce((a, b) => a < b ? a : b);
+
+  /// First day the balance falls below [threshold], or null if it never does.
+  /// Pass 0 to find the overdraft date, or a positive amount to keep a
+  /// minimum buffer in the account.
+  DateTime? firstDayBelow(double threshold) {
+    for (final d in days) {
+      if (d.balance < threshold) return d.date;
+    }
+    return null;
+  }
+
+  /// The projection as CSV: one line per day, `date,balance`.
+  String toCsv() {
+    final buffer = StringBuffer('date,balance\n');
+    for (final d in days) {
+      buffer.writeln('${isoDate(d.date)},${d.balance.toStringAsFixed(2)}');
+    }
+    return buffer.toString();
+  }
 }
+
+/// Formats a date as YYYY-MM-DD.
+String isoDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
 
 /// Projects the balance for [horizonDays] days starting on [start].
 /// Items that occur on [start] are included in the first day.
