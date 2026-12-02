@@ -23,6 +23,9 @@ class Runway {
   double get lowestBalance =>
       days.map((d) => d.balance).reduce((a, b) => a < b ? a : b);
 
+  /// Balance at the end of the last projected day.
+  double get endingBalance => days.last.balance;
+
   /// First day the balance falls below [threshold], or null if it never does.
   /// Pass 0 to find the overdraft date, or a positive amount to keep a
   /// minimum buffer in the account.
