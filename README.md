@@ -14,6 +14,7 @@ Work in progress. The projection logic is done and tested. The Flutter screens a
 - First shortfall date and lowest balance
 - Monthly summary report: opening balance, income, expenses and closing balance per month, rendered as a text table
 - Safety buffer: first day the balance would fall below a minimum you set, not just below zero
+- Ending balance of the projection
 - CSV export of the day by day projection for a spreadsheet
 
 ## Run the tests
