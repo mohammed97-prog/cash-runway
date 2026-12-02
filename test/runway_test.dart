@@ -113,4 +113,21 @@ void main() {
       expect(lines[3], '2026-03-03,90.00');
     });
   });
+
+  test('endingBalance is the balance on the last day', () {
+    final runway = project(
+      startingBalance: 100,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 10,
+      items: [
+        RecurringItem(
+          name: 'Gym',
+          amount: -10,
+          frequency: Frequency.weekly,
+          firstDate: DateTime(2026, 3, 1),
+        ),
+      ],
+    );
+    expect(runway.endingBalance, 80);
+  });
 }
