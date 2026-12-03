@@ -36,6 +36,10 @@ class Runway {
     return null;
   }
 
+  /// Number of projected days that end below [threshold].
+  int daysBelow(double threshold) =>
+      days.where((d) => d.balance < threshold).length;
+
   /// The projection as CSV: one line per day, `date,balance`.
   String toCsv() {
     final buffer = StringBuffer('date,balance\n');
