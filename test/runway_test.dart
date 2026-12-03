@@ -130,4 +130,22 @@ void main() {
     );
     expect(runway.endingBalance, 80);
   });
+
+  test('daysBelow counts the days under a threshold', () {
+    final runway = project(
+      startingBalance: 100,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 6,
+      items: [
+        RecurringItem(
+          name: 'Fee',
+          amount: -60,
+          frequency: Frequency.weekly,
+          firstDate: DateTime(2026, 3, 3),
+        ),
+      ],
+    );
+    expect(runway.daysBelow(50), 4);
+    expect(runway.daysBelow(0), 0);
+  });
 }
