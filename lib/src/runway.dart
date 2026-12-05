@@ -40,6 +40,21 @@ class Runway {
   int daysBelow(double threshold) =>
       days.where((d) => d.balance < threshold).length;
 
+  /// Sum of the negative balances over the projection: each day the account
+  /// is overdrawn adds the amount owed for one day. Banks charge overdraft
+  /// interest on this figure.
+  double get debitBalanceDays => days.fold(
+      0.0, (sum, d) => d.balance < 0 ? sum - d.balance : sum);
+
+  /// Interest on the days the balance is below zero, at [annualRatePercent],
+  /// over a 365 day year.
+  double overdraftInterest(double annualRatePercent) {
+    if (annualRatePercent < 0) {
+      throw ArgumentError('Rate cannot be negative');
+    }
+    return debitBalanceDays * annualRatePercent / 100 / 365;
+  }
+
   /// The projection as CSV: one line per day, `date,balance`.
   String toCsv() {
     final buffer = StringBuffer('date,balance\n');
