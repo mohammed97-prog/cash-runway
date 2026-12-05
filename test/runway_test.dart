@@ -148,4 +148,50 @@ void main() {
     expect(runway.daysBelow(50), 4);
     expect(runway.daysBelow(0), 0);
   });
+
+  test('debitBalanceDays adds up the days the balance is below zero', () {
+    final runway = project(
+      startingBalance: 100,
+      start: DateTime(2026, 1, 1),
+      horizonDays: 40,
+      items: [
+        RecurringItem(
+          name: 'Rent',
+          amount: -150,
+          frequency: Frequency.monthly,
+          firstDate: DateTime(2026, 1, 10),
+        ),
+      ],
+    );
+    expect(runway.debitBalanceDays, 1550);
+    expect(runway.overdraftInterest(36.5), closeTo(1.55, 0.0001));
+  });
+
+  test('overdraftInterest is zero while the balance stays positive', () {
+    final runway = project(
+      startingBalance: 500,
+      start: DateTime(2026, 1, 1),
+      horizonDays: 30,
+      items: [
+        RecurringItem(
+          name: 'Rent',
+          amount: -150,
+          frequency: Frequency.monthly,
+          firstDate: DateTime(2026, 1, 10),
+        ),
+      ],
+    );
+    expect(runway.debitBalanceDays, 0);
+    expect(runway.overdraftInterest(20), 0);
+  });
+
+  test('overdraftInterest rejects a negative rate', () {
+    final runway = project(
+      startingBalance: 10,
+      start: DateTime(2026, 1, 1),
+      horizonDays: 2,
+      items: [],
+    );
+    expect(() => runway.overdraftInterest(-1), throwsArgumentError);
+  });
 }
