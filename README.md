@@ -16,6 +16,8 @@ Work in progress. The projection logic is done and tested. The Flutter screens a
 - Safety buffer: first day the balance would fall below a minimum you set, not just below zero
 - Ending balance of the projection and the number of days below a threshold
 - CSV export of the day by day projection for a spreadsheet
+- Overdraft cost: the negative balances added up over the projection and the
+  interest that would be charged on them at an annual rate
 - Pay cycle report: money in, money out, lowest balance and closing balance
   from one salary payment to the next, which matches the payroll cycle
 
