@@ -18,6 +18,8 @@ Work in progress. The projection logic is done and tested. The Flutter screens a
 - CSV export of the day by day projection for a spreadsheet
 - Overdraft cost: the negative balances added up over the projection and the
   interest that would be charged on them at an annual rate
+- Daily spend limit: how much can be spent each day and still stay above a
+  buffer on every day of the projection
 - Pay cycle report: money in, money out, lowest balance and closing balance
   from one salary payment to the next, which matches the payroll cycle
 
