@@ -194,4 +194,42 @@ void main() {
     );
     expect(() => runway.overdraftInterest(-1), throwsArgumentError);
   });
+
+  test('dailySpendLimit spreads the room above the buffer over the days', () {
+    final runway = project(
+      startingBalance: 100,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 10,
+      items: [],
+    );
+    expect(runway.dailySpendLimit(0), closeTo(10, 0.001));
+    expect(runway.dailySpendLimit(50), closeTo(5, 0.001));
+  });
+
+  test('dailySpendLimit follows the tightest day of the projection', () {
+    final runway = project(
+      startingBalance: 100,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 10,
+      items: [
+        RecurringItem(
+          name: 'Rent',
+          amount: -50,
+          frequency: Frequency.monthly,
+          firstDate: DateTime(2026, 3, 5),
+        ),
+      ],
+    );
+    expect(runway.dailySpendLimit(0), closeTo(5, 0.001));
+  });
+
+  test('dailySpendLimit is zero when the buffer is already broken', () {
+    final runway = project(
+      startingBalance: 10,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 5,
+      items: [],
+    );
+    expect(runway.dailySpendLimit(50), 0);
+  });
 }
