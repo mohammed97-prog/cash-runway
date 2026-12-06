@@ -4,7 +4,9 @@ Shows how long your money lasts. Enter your balance plus recurring income and bi
 
 ## Status
 
-Work in progress. The projection logic is done and tested. The Flutter screens are being added over the next days.
+The projection and reporting logic is finished: 26 unit tests cover it and pass
+with the plain Dart SDK. The Flutter screens are not built yet, so there is no
+app to open today; the library is used from Dart, as in `example/main.dart`.
 
 ## What works now
 
@@ -22,6 +24,12 @@ Work in progress. The projection logic is done and tested. The Flutter screens a
   buffer on every day of the projection
 - Pay cycle report: money in, money out, lowest balance and closing balance
   from one salary payment to the next, which matches the payroll cycle
+
+## Run it
+
+```
+dart run example/main.dart
+```
 
 ## Run the tests
 
