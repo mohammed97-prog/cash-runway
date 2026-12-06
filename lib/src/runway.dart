@@ -55,6 +55,24 @@ class Runway {
     return debitBalanceDays * annualRatePercent / 100 / 365;
   }
 
+  /// Amount that can be spent every day from the first day of the projection
+  /// and still leave the balance at or above [buffer] on every later day.
+  ///
+  /// Spending counts from the first projected day, so a day that ends close
+  /// to the buffer early in the projection limits the daily amount more than
+  /// a later day with the same balance.
+  double dailySpendLimit(double buffer) {
+    if (days.isEmpty) {
+      throw StateError('The projection has no days');
+    }
+    var limit = days.first.balance - buffer;
+    for (var i = 0; i < days.length; i++) {
+      final room = (days[i].balance - buffer) / (i + 1);
+      if (room < limit) limit = room;
+    }
+    return limit < 0 ? 0 : limit;
+  }
+
   /// The projection as CSV: one line per day, `date,balance`.
   String toCsv() {
     final buffer = StringBuffer('date,balance\n');
