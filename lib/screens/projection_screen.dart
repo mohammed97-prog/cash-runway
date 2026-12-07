@@ -1,0 +1,327 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../format.dart';
+import '../src/runway.dart';
+import '../widgets/balance_chart.dart';
+
+class ProjectionScreen extends StatelessWidget {
+  const ProjectionScreen({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: state,
+      builder: (context, _) {
+        final runway = state.runway;
+        final shortfall = runway.firstShortfall;
+        final spend = runway.dailySpendLimit(state.buffer);
+        return Scaffold(
+          appBar: AppBar(title: const Text('Projection')),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              _SettingsCard(state: state),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _Stat(
+                    label: 'First day below zero',
+                    value: shortfall == null
+                        ? 'Not in ${state.horizonDays} days'
+                        : shortDate(shortfall),
+                    tone: shortfall == null ? _Tone.good : _Tone.bad,
+                  ),
+                  _Stat(
+                    label: 'Lowest balance',
+                    value: money(runway.lowestBalance),
+                    tone: runway.lowestBalance < 0 ? _Tone.bad : _Tone.plain,
+                  ),
+                  _Stat(
+                    label: 'Ending balance',
+                    value: money(runway.endingBalance),
+                  ),
+                  _Stat(
+                    label: 'Safe to spend per day',
+                    value: money(spend),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Balance day by day',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'The amber line is the buffer of ${money(state.buffer)}, '
+                        'the red line is zero.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 220,
+                        child: BalanceChart(
+                          days: runway.days,
+                          buffer: state.buffer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _DayList(runway: runway, buffer: state.buffer),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SettingsCard extends StatefulWidget {
+  const _SettingsCard({required this.state});
+
+  final AppState state;
+
+  @override
+  State<_SettingsCard> createState() => _SettingsCardState();
+}
+
+class _SettingsCardState extends State<_SettingsCard> {
+  late final TextEditingController balanceController;
+  late final TextEditingController bufferController;
+
+  @override
+  void initState() {
+    super.initState();
+    balanceController = TextEditingController(
+      text: widget.state.startingBalance.toStringAsFixed(2),
+    );
+    bufferController = TextEditingController(
+      text: widget.state.buffer.toStringAsFixed(2),
+    );
+  }
+
+  @override
+  void dispose() {
+    balanceController.dispose();
+    bufferController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: balanceController,
+                    decoration: const InputDecoration(
+                      labelText: 'Opening balance',
+                      helperText: 'Balance on the first day shown',
+                      prefixText: 'EGP ',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (value) {
+                      final parsed =
+                          double.tryParse(value.replaceAll(',', ''));
+                      if (parsed != null) widget.state.setStartingBalance(parsed);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: bufferController,
+                    decoration: const InputDecoration(
+                      labelText: 'Keep at least',
+                      prefixText: 'EGP ',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (value) {
+                      final parsed =
+                          double.tryParse(value.replaceAll(',', ''));
+                      if (parsed != null) widget.state.setBuffer(parsed);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 16,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment(value: 30, label: Text('30 days')),
+                    ButtonSegment(value: 60, label: Text('60 days')),
+                    ButtonSegment(value: 90, label: Text('90 days')),
+                    ButtonSegment(value: 180, label: Text('180 days')),
+                  ],
+                  selected: {widget.state.horizonDays},
+                  onSelectionChanged: (value) =>
+                      widget.state.setHorizon(value.first),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _pickStart,
+                  icon: const Icon(Icons.event),
+                  label: Text('From ${shortDate(widget.state.startDate)}'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickStart() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: widget.state.startDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) widget.state.setStartDate(picked);
+  }
+}
+
+enum _Tone { plain, good, bad }
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value, this.tone = _Tone.plain});
+
+  final String label;
+  final String value;
+  final _Tone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = switch (tone) {
+      _Tone.good => Colors.green.shade800,
+      _Tone.bad => scheme.error,
+      _Tone.plain => scheme.onSurface,
+    };
+    return SizedBox(
+      width: 220,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 8),
+              Text(
+                value,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: color, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DayList extends StatelessWidget {
+  const _DayList({required this.runway, required this.buffer});
+
+  final Runway runway;
+  final double buffer;
+
+  @override
+  Widget build(BuildContext context) {
+    const shown = 14;
+    final days = runway.days.take(shown).toList();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'The next ${days.length} days',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final day in days)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    SizedBox(width: 130, child: Text(shortDate(day.date))),
+                    Expanded(
+                      child: Text(
+                        money(day.balance),
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          color: day.balance < 0
+                              ? Theme.of(context).colorScheme.error
+                              : day.balance < buffer
+                                  ? Colors.amber.shade900
+                                  : null,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      day.balance < 0
+                          ? Icons.error_outline
+                          : day.balance < buffer
+                              ? Icons.warning_amber_outlined
+                              : Icons.check_circle_outline,
+                      size: 16,
+                      color: day.balance < 0
+                          ? Theme.of(context).colorScheme.error
+                          : day.balance < buffer
+                              ? Colors.amber.shade900
+                              : Colors.green.shade700,
+                    ),
+                  ],
+                ),
+              ),
+            if (runway.days.length > shown)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '${runway.days.length - shown} more days are in the CSV on '
+                  'the reports tab.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
