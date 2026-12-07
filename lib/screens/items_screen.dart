@@ -1,0 +1,354 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../format.dart';
+import '../src/recurring_item.dart';
+
+class ItemsScreen extends StatelessWidget {
+  const ItemsScreen({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: state,
+      builder: (context, _) {
+        final items = state.items;
+        return Scaffold(
+          appBar: AppBar(title: const Text('Income and bills')),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () => _openForm(context),
+            icon: const Icon(Icons.add),
+            label: const Text('Add item'),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _TotalCard(
+                      label: 'Money in per month',
+                      value: state.monthlyIncome,
+                      color: Colors.green.shade700,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _TotalCard(
+                      label: 'Money out per month',
+                      value: state.monthlyExpenses,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48),
+                  child: Text(
+                    'No items yet. Add the salary and the regular bills to '
+                    'start the projection.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              for (var i = 0; i < items.length; i++)
+                _ItemTile(
+                  item: items[i],
+                  onEdit: () => _openForm(context, index: i),
+                  onDelete: () => _confirmDelete(context, i),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _confirmDelete(BuildContext context, int index) {
+    final item = state.items[index];
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete item'),
+        content: Text('Remove ${item.name} from the projection?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              state.removeItem(index);
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openForm(BuildContext context, {int? index}) async {
+    final existing = index == null ? null : state.items[index];
+    final result = await showDialog<RecurringItem>(
+      context: context,
+      builder: (dialogContext) => ItemFormDialog(
+        item: existing,
+        firstDate: state.startDate,
+      ),
+    );
+    if (result == null) return;
+    if (index == null) {
+      state.addItem(result);
+    } else {
+      state.replaceItem(index, result);
+    }
+  }
+}
+
+class _TotalCard extends StatelessWidget {
+  const _TotalCard({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final double value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            Text(
+              money(value),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ItemTile extends StatelessWidget {
+  const _ItemTile({
+    required this.item,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final RecurringItem item;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final incoming = item.amount >= 0;
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: incoming
+              ? Colors.green.shade50
+              : Theme.of(context).colorScheme.errorContainer,
+          child: Icon(
+            incoming ? Icons.south_west : Icons.north_east,
+            size: 20,
+            color: incoming
+                ? Colors.green.shade800
+                : Theme.of(context).colorScheme.error,
+          ),
+        ),
+        title: Text(item.name),
+        subtitle: Text(
+          '${frequencyLabel(item.frequency)} from ${shortDate(item.firstDate)}',
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              money(item.amount),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: incoming
+                        ? Colors.green.shade800
+                        : Theme.of(context).colorScheme.error,
+                  ),
+            ),
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'edit') onEdit();
+                if (value == 'delete') onDelete();
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'edit', child: Text('Edit')),
+                PopupMenuItem(value: 'delete', child: Text('Delete')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String frequencyLabel(Frequency frequency) {
+  switch (frequency) {
+    case Frequency.weekly:
+      return 'Every week';
+    case Frequency.biweekly:
+      return 'Every two weeks';
+    case Frequency.monthly:
+      return 'Every month';
+  }
+}
+
+/// Add or edit one recurring item.
+class ItemFormDialog extends StatefulWidget {
+  const ItemFormDialog({super.key, this.item, required this.firstDate});
+
+  final RecurringItem? item;
+  final DateTime firstDate;
+
+  @override
+  State<ItemFormDialog> createState() => _ItemFormDialogState();
+}
+
+class _ItemFormDialogState extends State<ItemFormDialog> {
+  late final TextEditingController nameController;
+  late final TextEditingController amountController;
+  late Frequency frequency;
+  late DateTime firstDate;
+  late bool incoming;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.item;
+    nameController = TextEditingController(text: item?.name ?? '');
+    amountController = TextEditingController(
+      text: item == null ? '' : item.amount.abs().toStringAsFixed(2),
+    );
+    frequency = item?.frequency ?? Frequency.monthly;
+    firstDate = item?.firstDate ?? widget.firstDate;
+    incoming = item == null ? false : item.amount >= 0;
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    amountController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.item == null ? 'New item' : 'Edit item'),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Name'),
+              textCapitalization: TextCapitalization.sentences,
+            ),
+            const SizedBox(height: 16),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: true, label: Text('Money in')),
+                ButtonSegment(value: false, label: Text('Money out')),
+              ],
+              selected: {incoming},
+              onSelectionChanged: (value) =>
+                  setState(() => incoming = value.first),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: amountController,
+              decoration: const InputDecoration(
+                labelText: 'Amount',
+                prefixText: 'EGP ',
+              ),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<Frequency>(
+              initialValue: frequency,
+              decoration: const InputDecoration(labelText: 'Repeats'),
+              items: Frequency.values
+                  .map((value) => DropdownMenuItem(
+                        value: value,
+                        child: Text(frequencyLabel(value)),
+                      ))
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) setState(() => frequency = value);
+              },
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: Text('First date: ${shortDate(firstDate)}')),
+                TextButton(onPressed: _pickDate, child: const Text('Change')),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Save')),
+      ],
+    );
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: firstDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) setState(() => firstDate = picked);
+  }
+
+  void _save() {
+    final name = nameController.text.trim();
+    final amount =
+        double.tryParse(amountController.text.trim().replaceAll(',', ''));
+    if (name.isEmpty || amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a name and an amount above zero')),
+      );
+      return;
+    }
+    Navigator.pop(
+      context,
+      RecurringItem(
+        name: name,
+        amount: incoming ? amount : -amount,
+        frequency: frequency,
+        firstDate: firstDate,
+      ),
+    );
+  }
+}
