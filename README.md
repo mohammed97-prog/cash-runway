@@ -5,8 +5,12 @@ Shows how long your money lasts. Enter your balance plus recurring income and bi
 ## Status
 
 The projection and reporting logic is finished: 26 unit tests cover it and pass
-with the plain Dart SDK. The Flutter screens are not built yet, so there is no
-app to open today; the library is used from Dart, as in `example/main.dart`.
+with the plain Dart SDK. The Flutter app on top of it is built and runs: the
+three tabs below were built and opened in a browser from this source, and the
+add and edit dialog was used to add an item.
+
+Local storage is not there yet, so items entered in the app last until the app
+closes.
 
 ## What works now
 
@@ -14,7 +18,7 @@ app to open today; the library is used from Dart, as in `example/main.dart`.
 - Monthly items on the 29th to 31st move to the last day of shorter months
 - Day by day balance projection over a chosen horizon (90 days by default)
 - First shortfall date and lowest balance
-- Monthly summary report: opening balance, income, expenses and closing balance per month, rendered as a text table
+- Monthly summary report: opening balance, income, expenses and closing balance per month
 - Safety buffer: first day the balance would fall below a minimum you set, not just below zero
 - Ending balance of the projection and the number of days below a threshold
 - CSV export of the day by day projection for a spreadsheet
@@ -25,10 +29,30 @@ app to open today; the library is used from Dart, as in `example/main.dart`.
 - Pay cycle report: money in, money out, lowest balance and closing balance
   from one salary payment to the next, which matches the payroll cycle
 
-## Run it
+## The app
+
+Three tabs:
+
+- **Items** adds, edits and deletes the recurring income and bills, and shows
+  the monthly money in and money out totals.
+- **Projection** takes the opening balance, the buffer to keep and the horizon,
+  then shows the first day below zero, the lowest balance, the ending balance,
+  the daily spend limit, a balance chart with the buffer and zero lines, and
+  the next fourteen days.
+- **Reports** shows the monthly summary, the pay cycle table, the overdraft
+  cost at a rate you type, and the day by day CSV with a copy button.
+
+A link ending in `#projection` or `#reports` opens the app on that tab.
+
+## Run the app
+
+The app code lives in `lib/`; the repository keeps no generated platform
+folders. Create a runner for your platform once, then run:
 
 ```
-dart run example/main.dart
+flutter pub get
+flutter create --platforms=web .
+flutter run -d chrome
 ```
 
 ## Run the tests
@@ -38,10 +62,9 @@ dart pub get
 dart test
 ```
 
-The logic in `lib/src` has no Flutter dependency, so the tests run with the plain Dart SDK.
+The logic in `lib/src` has no Flutter dependency, so the tests run with the plain Dart SDK. `example/main.dart` uses the same library from a plain Dart program.
 
 ## Planned
 
-- Flutter UI to add and edit items and show the report
-- Balance chart
-- Local storage
+- Local storage for the items and the settings
+- Saving and reopening more than one scenario
