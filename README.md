@@ -9,8 +9,8 @@ with the plain Dart SDK. The Flutter app on top of it is built and runs: the
 three tabs below were built and opened in a browser from this source, and the
 add and edit dialog was used to add an item.
 
-Local storage is not there yet, so items entered in the app last until the app
-closes.
+The items and the settings are kept in the browser, so they are still there
+when the app is opened again. Nothing leaves the device.
 
 ## What works now
 
@@ -28,6 +28,8 @@ closes.
   buffer on every day of the projection
 - Pay cycle report: money in, money out, lowest balance and closing balance
   from one salary payment to the next, which matches the payroll cycle
+- The items and the settings are kept in the browser, so a reload or a closed
+  tab does not lose them
 
 ## The app
 
@@ -66,5 +68,4 @@ The logic in `lib/src` has no Flutter dependency, so the tests run with the plai
 
 ## Planned
 
-- Local storage for the items and the settings
 - Saving and reopening more than one scenario
