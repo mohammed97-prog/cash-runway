@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+
+import 'storage.dart';
 
 import 'src/pay_cycle.dart';
 import 'src/recurring_item.dart';
@@ -13,6 +17,11 @@ DateTime _today() {
 /// Holds the items and the projection settings the screens work with.
 class AppState extends ChangeNotifier {
   AppState() {
+    // Anything saved in the browser comes back first, so the app opens on the
+    // numbers that were left there.
+    final saved = readSavedState();
+    if (saved != null && _restore(saved)) return;
+
     // A starting set of items so the projection has something to show. Every
     // date is worked out from today, so the first pay day and the first bills
     // always fall inside the projection window.
@@ -43,6 +52,7 @@ class AppState extends ChangeNotifier {
         firstDate: today,
       ),
     ]);
+    _save();
   }
 
   final List<RecurringItem> _items = [];
@@ -107,6 +117,59 @@ class AppState extends ChangeNotifier {
         return 26 / 12;
       case Frequency.monthly:
         return 1;
+    }
+  }
+
+  @override
+  void notifyListeners() {
+    _save();
+    super.notifyListeners();
+  }
+
+  void _save() {
+    final map = {
+      'items': [
+        for (final item in _items)
+          {
+            'name': item.name,
+            'amount': item.amount,
+            'frequency': item.frequency.index,
+            'firstDate': item.firstDate.toIso8601String(),
+          }
+      ],
+      'startingBalance': startingBalance,
+      'startDate': startDate.toIso8601String(),
+      'horizonDays': horizonDays,
+      'buffer': buffer,
+      'overdraftRate': overdraftRate,
+    };
+    writeState(jsonEncode(map));
+  }
+
+  bool _restore(String raw) {
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final items = (map['items'] as List).cast<Map<String, dynamic>>();
+      _items
+        ..clear()
+        ..addAll([
+          for (final item in items)
+            RecurringItem(
+              name: item['name'] as String,
+              amount: (item['amount'] as num).toDouble(),
+              frequency: Frequency.values[item['frequency'] as int],
+              firstDate: DateTime.parse(item['firstDate'] as String),
+            ),
+        ]);
+      startingBalance = (map['startingBalance'] as num).toDouble();
+      startDate = DateTime.parse(map['startDate'] as String);
+      horizonDays = map['horizonDays'] as int;
+      buffer = (map['buffer'] as num).toDouble();
+      overdraftRate = (map['overdraftRate'] as num).toDouble();
+      return true;
+    } catch (_) {
+      _items.clear();
+      return false;
     }
   }
 
