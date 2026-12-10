@@ -210,6 +210,8 @@ String frequencyLabel(Frequency frequency) {
       return 'Every week';
     case Frequency.biweekly:
       return 'Every two weeks';
+    case Frequency.once:
+      return 'One off';
     case Frequency.monthly:
       return 'Every month';
   }
