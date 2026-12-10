@@ -14,7 +14,9 @@ when the app is opened again. Nothing leaves the device.
 
 ## What works now
 
-- Weekly, biweekly and monthly recurring items
+- Weekly, biweekly and monthly recurring items, and one off items that land
+  on a single day (a repair, an annual insurance bill) and are left out of the
+  monthly average
 - Monthly items on the 29th to 31st move to the last day of shorter months
 - Day by day balance projection over a chosen horizon (90 days by default)
 - First shortfall date and lowest balance
