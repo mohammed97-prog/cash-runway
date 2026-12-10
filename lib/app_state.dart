@@ -117,6 +117,9 @@ class AppState extends ChangeNotifier {
         return 26 / 12;
       case Frequency.monthly:
         return 1;
+      case Frequency.once:
+        // A one off is not part of a monthly average, it happens once.
+        return 0;
     }
   }
 
