@@ -1,4 +1,4 @@
-enum Frequency { weekly, biweekly, monthly }
+enum Frequency { weekly, biweekly, monthly, once }
 
 /// A repeating income (positive amount) or bill (negative amount).
 class RecurringItem {
@@ -26,6 +26,9 @@ class RecurringItem {
         return _daysBetween(start, d) % 14 == 0;
       case Frequency.monthly:
         return d.day == _clampedDay(start.day, d.year, d.month);
+      case Frequency.once:
+        // A one off lands on its own day and nowhere else.
+        return _daysBetween(start, d) == 0;
     }
   }
 }
