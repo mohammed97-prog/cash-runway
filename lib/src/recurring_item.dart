@@ -7,6 +7,7 @@ class RecurringItem {
     required this.amount,
     required this.frequency,
     required this.firstDate,
+    this.endsOn,
   });
 
   final String name;
@@ -14,11 +15,20 @@ class RecurringItem {
   final Frequency frequency;
   final DateTime firstDate;
 
+  /// Last day the item is charged or paid, or null when it never ends. A loan
+  /// instalment that finishes in month twelve is entered with that last date,
+  /// so the projection stops carrying it afterwards.
+  final DateTime? endsOn;
+
   /// True if the item is charged or paid on [day].
   bool occursOn(DateTime day) {
     final d = DateTime(day.year, day.month, day.day);
     final start = DateTime(firstDate.year, firstDate.month, firstDate.day);
     if (d.isBefore(start)) return false;
+    if (endsOn != null) {
+      final end = DateTime(endsOn!.year, endsOn!.month, endsOn!.day);
+      if (d.isAfter(end)) return false;
+    }
     switch (frequency) {
       case Frequency.weekly:
         return _daysBetween(start, d) % 7 == 0;
