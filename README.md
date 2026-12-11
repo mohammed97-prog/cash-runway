@@ -18,6 +18,10 @@ when the app is opened again. Nothing leaves the device.
   on a single day (a repair, an annual insurance bill) and are left out of the
   monthly average
 - Monthly items on the 29th to 31st move to the last day of shorter months
+- A last payment date on an item, for anything that stops: a loan instalment
+  that finishes in month twelve is carried until that date and left out of the
+  projection afterwards, so the months after it show the money the loan was
+  taking
 - Day by day balance projection over a chosen horizon (90 days by default)
 - First shortfall date and lowest balance
 - Monthly summary report: opening balance, income, expenses and closing balance per month
@@ -37,7 +41,8 @@ when the app is opened again. Nothing leaves the device.
 
 Three tabs:
 
-- **Items** adds, edits and deletes the recurring income and bills, and shows
+- **Items** adds, edits and deletes the recurring income and bills, each with
+  an optional last payment date, and shows
   the monthly money in and money out totals.
 - **Projection** takes the opening balance, the buffer to keep and the horizon,
   then shows the first day below zero, the lowest balance, the ending balance,
