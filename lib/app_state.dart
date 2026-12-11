@@ -138,6 +138,7 @@ class AppState extends ChangeNotifier {
             'amount': item.amount,
             'frequency': item.frequency.index,
             'firstDate': item.firstDate.toIso8601String(),
+            'endsOn': item.endsOn?.toIso8601String(),
           }
       ],
       'startingBalance': startingBalance,
@@ -162,6 +163,9 @@ class AppState extends ChangeNotifier {
               amount: (item['amount'] as num).toDouble(),
               frequency: Frequency.values[item['frequency'] as int],
               firstDate: DateTime.parse(item['firstDate'] as String),
+              endsOn: item['endsOn'] == null
+                  ? null
+                  : DateTime.parse(item['endsOn'] as String),
             ),
         ]);
       startingBalance = (map['startingBalance'] as num).toDouble();
