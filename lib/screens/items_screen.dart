@@ -174,7 +174,9 @@ class _ItemTile extends StatelessWidget {
         ),
         title: Text(item.name),
         subtitle: Text(
-          '${frequencyLabel(item.frequency)} from ${shortDate(item.firstDate)}',
+          '${frequencyLabel(item.frequency)} from '
+          '${shortDate(item.firstDate)}'
+          '${item.endsOn == null ? '' : ' until ${shortDate(item.endsOn!)}'}',
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -233,6 +235,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
   late final TextEditingController amountController;
   late Frequency frequency;
   late DateTime firstDate;
+  DateTime? endsOn;
   late bool incoming;
 
   @override
@@ -245,6 +248,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
     );
     frequency = item?.frequency ?? Frequency.monthly;
     firstDate = item?.firstDate ?? widget.firstDate;
+    endsOn = item?.endsOn;
     incoming = item == null ? false : item.amount >= 0;
   }
 
@@ -310,6 +314,21 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                 TextButton(onPressed: _pickDate, child: const Text('Change')),
               ],
             ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(endsOn == null
+                      ? 'Last payment: none'
+                      : 'Last payment: ${shortDate(endsOn!)}'),
+                ),
+                if (endsOn != null)
+                  TextButton(
+                    onPressed: () => setState(() => endsOn = null),
+                    child: const Text('Clear'),
+                  ),
+                TextButton(onPressed: _pickEnd, child: const Text('Change')),
+              ],
+            ),
           ],
         ),
       ),
@@ -333,6 +352,17 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
     if (picked != null) setState(() => firstDate = picked);
   }
 
+  Future<void> _pickEnd() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: endsOn ?? firstDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+      helpText: 'Last payment',
+    );
+    if (picked != null) setState(() => endsOn = picked);
+  }
+
   void _save() {
     final name = nameController.text.trim();
     final amount =
@@ -343,6 +373,13 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
       );
       return;
     }
+    if (endsOn != null && endsOn!.isBefore(firstDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('The last payment cannot be before the first')),
+      );
+      return;
+    }
     Navigator.pop(
       context,
       RecurringItem(
@@ -350,6 +387,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         amount: incoming ? amount : -amount,
         frequency: frequency,
         firstDate: firstDate,
+        endsOn: endsOn,
       ),
     );
   }
