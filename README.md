@@ -31,8 +31,8 @@ when the app is opened again. Nothing leaves the device.
 - Safety buffer: first day the balance would fall below a minimum you set, not just below zero
 - Ending balance of the projection and the number of days below a threshold
 - CSV export of the day by day projection for a spreadsheet
-- Overdraft cost: the negative balances added up over the projection and the
-  interest that would be charged on them at an annual rate
+- Debit balance days: the negative balances added up over the projection, so
+  the size of any shortfall is visible as one number
 - Daily spend limit: how much can be spent each day and still stay above a
   buffer on every day of the projection
 - Pay cycle report: money in, money out, lowest balance and closing balance
@@ -51,8 +51,8 @@ Three tabs:
   then shows the first day below zero, the lowest balance, the ending balance,
   the daily spend limit, a balance chart with the buffer and zero lines, and
   the next fourteen days.
-- **Reports** shows the monthly summary, the pay cycle table, the overdraft
-  cost at a rate you type, and the day by day CSV with a copy button.
+- **Reports** shows the monthly summary, the pay cycle table, and the day by
+  day CSV with a copy button.
 
 A link ending in `#projection` or `#reports` opens the app on that tab.
 
