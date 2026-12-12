@@ -38,8 +38,6 @@ void main() {
   print('Ending balance: ${runway.endingBalance.toStringAsFixed(2)}');
   print('Safe to spend per day with a 2000 buffer: '
       '${runway.dailySpendLimit(2000).toStringAsFixed(2)}');
-  print('Overdraft interest at 18%: '
-      '${runway.overdraftInterest(18).toStringAsFixed(2)}');
   print('');
   print(formatMonthlyReport(monthlyReport(
     startingBalance: 6000,
