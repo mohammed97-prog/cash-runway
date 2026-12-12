@@ -18,6 +18,9 @@ when the app is opened again. Nothing leaves the device.
   on a single day (a repair, an annual insurance bill) and are left out of the
   monthly average
 - Monthly items on the 29th to 31st move to the last day of shorter months
+- An essential flag on a bill, and a second projection that keeps the income
+  and the essential bills and drops the rest, so the effect of cutting the
+  discretionary ones is on the same screen as the real projection
 - A last payment date on an item, for anything that stops: a loan instalment
   that finishes in month twelve is carried until that date and left out of the
   projection afterwards, so the months after it show the money the loan was
