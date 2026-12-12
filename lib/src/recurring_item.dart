@@ -8,12 +8,18 @@ class RecurringItem {
     required this.frequency,
     required this.firstDate,
     this.endsOn,
+    this.essential = false,
   });
 
   final String name;
   final double amount;
   final Frequency frequency;
   final DateTime firstDate;
+
+  /// True for a bill that has to be paid whatever happens, such as rent or a
+  /// loan instalment. It is what is left when the discretionary bills are
+  /// dropped to see whether the month still works.
+  final bool essential;
 
   /// Last day the item is charged or paid, or null when it never ends. A loan
   /// instalment that finishes in month twelve is entered with that last date,
