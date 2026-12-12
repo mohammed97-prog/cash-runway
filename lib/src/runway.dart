@@ -41,19 +41,10 @@ class Runway {
       days.where((d) => d.balance < threshold).length;
 
   /// Sum of the negative balances over the projection: each day the account
-  /// is overdrawn adds the amount owed for one day. Banks charge overdraft
-  /// interest on this figure.
+  /// is overdrawn adds the amount owed for one day, which is how much the
+  /// account was short over the window.
   double get debitBalanceDays => days.fold(
       0.0, (sum, d) => d.balance < 0 ? sum - d.balance : sum);
-
-  /// Interest on the days the balance is below zero, at [annualRatePercent],
-  /// over a 365 day year.
-  double overdraftInterest(double annualRatePercent) {
-    if (annualRatePercent < 0) {
-      throw ArgumentError('Rate cannot be negative');
-    }
-    return debitBalanceDays * annualRatePercent / 100 / 365;
-  }
 
   /// Amount that can be spent every day from the first day of the projection
   /// and still leave the balance at or above [buffer] on every later day.
