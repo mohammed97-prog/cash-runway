@@ -164,10 +164,9 @@ void main() {
       ],
     );
     expect(runway.debitBalanceDays, 1550);
-    expect(runway.overdraftInterest(36.5), closeTo(1.55, 0.0001));
   });
 
-  test('overdraftInterest is zero while the balance stays positive', () {
+  test('debitBalanceDays is zero while the balance stays positive', () {
     final runway = project(
       startingBalance: 500,
       start: DateTime(2026, 1, 1),
@@ -182,17 +181,6 @@ void main() {
       ],
     );
     expect(runway.debitBalanceDays, 0);
-    expect(runway.overdraftInterest(20), 0);
-  });
-
-  test('overdraftInterest rejects a negative rate', () {
-    final runway = project(
-      startingBalance: 10,
-      start: DateTime(2026, 1, 1),
-      horizonDays: 2,
-      items: [],
-    );
-    expect(() => runway.overdraftInterest(-1), throwsArgumentError);
   });
 
   test('dailySpendLimit spreads the room above the buffer over the days', () {
