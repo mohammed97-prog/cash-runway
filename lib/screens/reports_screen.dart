@@ -39,52 +39,6 @@ class ReportsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _Section(
-                title: 'Overdraft cost',
-                subtitle: 'What the days below zero would cost at the rate '
-                    'the bank charges.',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Days in debit: ${runway.days.where((d) => d.balance < 0).length}',
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            'Debit balance days: '
-                            '${money(runway.debitBalanceDays)}',
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 240,
-                          child: _RateField(state: state),
-                        ),
-                        const SizedBox(width: 24),
-                        Expanded(
-                          child: Text(
-                            'Interest: '
-                            '${money(runway.overdraftInterest(state.overdraftRate))}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              _Section(
                 title: 'Day by day CSV',
                 subtitle: 'The whole projection as comma separated values, '
                     'ready for a spreadsheet.',
@@ -228,49 +182,6 @@ class _PayCycleTable extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _RateField extends StatefulWidget {
-  const _RateField({required this.state});
-
-  final AppState state;
-
-  @override
-  State<_RateField> createState() => _RateFieldState();
-}
-
-class _RateFieldState extends State<_RateField> {
-  late final TextEditingController controller;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = TextEditingController(
-      text: widget.state.overdraftRate.toStringAsFixed(1),
-    );
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      decoration: const InputDecoration(
-        labelText: 'Overdraft rate',
-        suffixText: '% a year',
-      ),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: (value) {
-        final parsed = double.tryParse(value.replaceAll(',', ''));
-        if (parsed != null) widget.state.setOverdraftRate(parsed);
-      },
     );
   }
 }
