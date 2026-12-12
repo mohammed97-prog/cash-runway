@@ -72,6 +72,24 @@ class AppState extends ChangeNotifier {
         horizonDays: horizonDays,
       );
 
+  /// The same projection with the discretionary bills dropped: income and the
+  /// bills marked essential stay, everything else is left out, which is what
+  /// the month would look like if the rest were cut.
+  Runway get essentialsRunway => project(
+        startingBalance: startingBalance,
+        items: [
+          for (final item in _items)
+            if (item.essential || item.amount >= 0) item
+        ],
+        start: startDate,
+        horizonDays: horizonDays,
+      );
+
+  /// The bills that are not marked essential, which are the ones the
+  /// essentials projection leaves out.
+  List<RecurringItem> get discretionary =>
+      [for (final item in _items) if (!item.essential && item.amount < 0) item];
+
   List<MonthlySummary> get monthly => monthlyReport(
         startingBalance: startingBalance,
         items: _items,
@@ -139,6 +157,7 @@ class AppState extends ChangeNotifier {
             'frequency': item.frequency.index,
             'firstDate': item.firstDate.toIso8601String(),
             'endsOn': item.endsOn?.toIso8601String(),
+            'essential': item.essential,
           }
       ],
       'startingBalance': startingBalance,
@@ -166,6 +185,7 @@ class AppState extends ChangeNotifier {
               endsOn: item['endsOn'] == null
                   ? null
                   : DateTime.parse(item['endsOn'] as String),
+              essential: item['essential'] == true,
             ),
         ]);
       startingBalance = (map['startingBalance'] as num).toDouble();
