@@ -63,7 +63,6 @@ class AppState extends ChangeNotifier {
   DateTime startDate = _today();
   int horizonDays = 90;
   double buffer = 2000;
-  double overdraftRate = 18;
 
   Runway get runway => project(
         startingBalance: startingBalance,
@@ -164,7 +163,6 @@ class AppState extends ChangeNotifier {
       'startDate': startDate.toIso8601String(),
       'horizonDays': horizonDays,
       'buffer': buffer,
-      'overdraftRate': overdraftRate,
     };
     writeState(jsonEncode(map));
   }
@@ -192,7 +190,6 @@ class AppState extends ChangeNotifier {
       startDate = DateTime.parse(map['startDate'] as String);
       horizonDays = map['horizonDays'] as int;
       buffer = (map['buffer'] as num).toDouble();
-      overdraftRate = (map['overdraftRate'] as num).toDouble();
       return true;
     } catch (_) {
       _items.clear();
@@ -217,11 +214,6 @@ class AppState extends ChangeNotifier {
 
   void setBuffer(double value) {
     buffer = value;
-    notifyListeners();
-  }
-
-  void setOverdraftRate(double value) {
-    overdraftRate = value;
     notifyListeners();
   }
 
