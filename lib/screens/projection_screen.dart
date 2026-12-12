@@ -17,6 +17,9 @@ class ProjectionScreen extends StatelessWidget {
       builder: (context, _) {
         final runway = state.runway;
         final shortfall = runway.firstShortfall;
+        final essentials = state.essentialsRunway;
+        final essentialsShortfall = essentials.firstShortfall;
+        final cut = state.discretionary;
         final spend = runway.dailySpendLimit(state.buffer);
         return Scaffold(
           appBar: AppBar(title: const Text('Projection')),
@@ -50,6 +53,56 @@ class ProjectionScreen extends StatelessWidget {
                     value: money(spend),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'If only the essential bills were paid',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        cut.isEmpty
+                            ? 'Every bill is marked essential, so there is '
+                                'nothing to cut.'
+                            : '${cut.length} discretionary '
+                                '${cut.length == 1 ? 'bill' : 'bills'} left out: '
+                                '${cut.map((i) => i.name).join(', ')}.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          _Stat(
+                            label: 'First day below zero',
+                            value: essentialsShortfall == null
+                                ? 'Not in ${state.horizonDays} days'
+                                : shortDate(essentialsShortfall),
+                            tone: essentialsShortfall == null
+                                ? _Tone.good
+                                : _Tone.bad,
+                          ),
+                          _Stat(
+                            label: 'Ending balance',
+                            value: money(essentials.endingBalance),
+                          ),
+                          _Stat(
+                            label: 'Left out per month',
+                            value: money(cut.fold(
+                                0.0, (sum, item) => sum + item.amount.abs())),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               Card(
