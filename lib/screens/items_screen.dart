@@ -176,7 +176,8 @@ class _ItemTile extends StatelessWidget {
         subtitle: Text(
           '${frequencyLabel(item.frequency)} from '
           '${shortDate(item.firstDate)}'
-          '${item.endsOn == null ? '' : ' until ${shortDate(item.endsOn!)}'}',
+          '${item.endsOn == null ? '' : ' until ${shortDate(item.endsOn!)}'}'
+          '${item.essential ? ' · essential' : ''}',
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -236,6 +237,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
   late Frequency frequency;
   late DateTime firstDate;
   DateTime? endsOn;
+  bool essential = false;
   late bool incoming;
 
   @override
@@ -249,6 +251,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
     frequency = item?.frequency ?? Frequency.monthly;
     firstDate = item?.firstDate ?? widget.firstDate;
     endsOn = item?.endsOn;
+    essential = item?.essential ?? false;
     incoming = item == null ? false : item.amount >= 0;
   }
 
@@ -314,6 +317,15 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
                 TextButton(onPressed: _pickDate, child: const Text('Change')),
               ],
             ),
+            if (!incoming)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Essential bill'),
+                subtitle:
+                    const Text('Kept when the discretionary bills are cut'),
+                value: essential,
+                onChanged: (value) => setState(() => essential = value),
+              ),
             Row(
               children: [
                 Expanded(
@@ -388,6 +400,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
         frequency: frequency,
         firstDate: firstDate,
         endsOn: endsOn,
+        essential: incoming ? false : essential,
       ),
     );
   }
