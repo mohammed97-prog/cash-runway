@@ -26,6 +26,23 @@ class RecurringItem {
   /// so the projection stops carrying it afterwards.
   final DateTime? endsOn;
 
+  /// What the item comes to over a month at its frequency: a weekly bill is
+  /// counted 52/12 times, a biweekly one 26/12, a one off not at all. It is the
+  /// figure the monthly totals are built from, shown per item so a bill can be
+  /// judged on the same basis as the rest.
+  double get monthlyEquivalent {
+    switch (frequency) {
+      case Frequency.weekly:
+        return amount * 52 / 12;
+      case Frequency.biweekly:
+        return amount * 26 / 12;
+      case Frequency.monthly:
+        return amount;
+      case Frequency.once:
+        return 0;
+    }
+  }
+
   /// True if the item is charged or paid on [day].
   bool occursOn(DateTime day) {
     final d = DateTime(day.year, day.month, day.day);
