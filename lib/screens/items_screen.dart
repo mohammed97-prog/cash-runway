@@ -182,13 +182,23 @@ class _ItemTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              money(item.amount),
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: incoming
-                        ? Colors.green.shade800
-                        : Theme.of(context).colorScheme.error,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  money(item.amount),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: incoming
+                            ? Colors.green.shade800
+                            : Theme.of(context).colorScheme.error,
+                      ),
+                ),
+                if (item.frequency != Frequency.once)
+                  Text(
+                    '${money(item.monthlyEquivalent)} a month',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
+              ],
             ),
             PopupMenuButton<String>(
               onSelected: (value) {
