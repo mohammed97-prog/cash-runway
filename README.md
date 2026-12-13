@@ -17,6 +17,8 @@ when the app is opened again. Nothing leaves the device.
 - Weekly, biweekly and monthly recurring items, and one off items that land
   on a single day (a repair, an annual insurance bill) and are left out of the
   monthly average
+- Each item shows what it comes to over a month at its own frequency, so a
+  weekly bill can be judged on the same basis as a monthly one
 - Monthly items on the 29th to 31st move to the last day of shorter months
 - An essential flag on a bill, and a second projection that keeps the income
   and the essential bills and drops the rest, so the effect of cutting the
