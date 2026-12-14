@@ -117,28 +117,15 @@ class AppState extends ChangeNotifier {
   }
 
   /// Average monthly income, counting weekly items as 52 payments a year and
-  /// biweekly ones as 26.
-  double get monthlyIncome => _items
-      .where((item) => item.amount > 0)
-      .fold(0.0, (sum, item) => sum + item.amount * _perMonth(item.frequency));
+  /// biweekly ones as 26, and leaving out items that have already ended by the
+  /// start of the projection.
+  double get monthlyIncome =>
+      monthlyTotal(_items, income: true, asOf: startDate);
 
-  double get monthlyExpenses => _items
-      .where((item) => item.amount < 0)
-      .fold(0.0, (sum, item) => sum - item.amount * _perMonth(item.frequency));
-
-  static double _perMonth(Frequency frequency) {
-    switch (frequency) {
-      case Frequency.weekly:
-        return 52 / 12;
-      case Frequency.biweekly:
-        return 26 / 12;
-      case Frequency.monthly:
-        return 1;
-      case Frequency.once:
-        // A one off is not part of a monthly average, it happens once.
-        return 0;
-    }
-  }
+  /// Average monthly bills on the same basis, with the same rule for items
+  /// that have ended.
+  double get monthlyExpenses =>
+      monthlyTotal(_items, income: false, asOf: startDate);
 
   @override
   void notifyListeners() {
