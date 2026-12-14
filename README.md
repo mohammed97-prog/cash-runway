@@ -19,6 +19,9 @@ when the app is opened again. Nothing leaves the device.
   monthly average
 - Each item shows what it comes to over a month at its own frequency, so a
   weekly bill can be judged on the same basis as a monthly one
+- An item with a last payment date drops out of the monthly money in and money
+  out once that date has passed, the same day the projection stops carrying it.
+  A loan instalment that finished in August is not part of December's bills
 - Monthly items on the 29th to 31st move to the last day of shorter months
 - An essential flag on a bill, and a second projection that keeps the income
   and the essential bills and drops the rest, so the effect of cutting the
