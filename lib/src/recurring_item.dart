@@ -66,6 +66,39 @@ class RecurringItem {
   }
 }
 
+/// True when the item has already ended by [day]: its last payment falls
+/// before that day, so it is no longer paid or received.
+bool hasEndedBy(RecurringItem item, DateTime day) {
+  final ends = item.endsOn;
+  if (ends == null) return false;
+  final end = DateTime(ends.year, ends.month, ends.day);
+  final from = DateTime(day.year, day.month, day.day);
+  return end.isBefore(from);
+}
+
+/// The monthly figure for money in ([income] true) or money out (false) of the
+/// items still running on [asOf].
+///
+/// An item that has already ended contributes nothing. The projection stops
+/// carrying it once its last payment has gone, so the monthly totals have to
+/// stop with it: otherwise a loan instalment that finished months ago keeps
+/// inflating the bills for ever, and the figure on the items screen disagrees
+/// with what the projection does.
+double monthlyTotal(
+  List<RecurringItem> items, {
+  required bool income,
+  required DateTime asOf,
+}) {
+  var total = 0.0;
+  for (final item in items) {
+    if (hasEndedBy(item, asOf)) continue;
+    if (income && item.amount <= 0) continue;
+    if (!income && item.amount >= 0) continue;
+    total += income ? item.monthlyEquivalent : -item.monthlyEquivalent;
+  }
+  return total;
+}
+
 int _daysBetween(DateTime a, DateTime b) {
   final utcA = DateTime.utc(a.year, a.month, a.day);
   final utcB = DateTime.utc(b.year, b.month, b.day);
