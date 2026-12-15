@@ -42,6 +42,14 @@ class ItemsScreen extends StatelessWidget {
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _TotalCard(
+                      label: 'Essential bills per month',
+                      value: state.monthlyEssentialBills,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
