@@ -79,6 +79,11 @@ bool hasEndedBy(RecurringItem item, DateTime day) {
 /// The monthly figure for money in ([income] true) or money out (false) of the
 /// items still running on [asOf].
 ///
+/// [essentialsOnly] narrows the bills to the ones marked essential, which is
+/// the figure the essentials projection works from, so the cut can be seen
+/// next to the real one. It leaves the income figure alone: that projection
+/// keeps the income and drops only the discretionary bills.
+///
 /// An item that has already ended contributes nothing. The projection stops
 /// carrying it once its last payment has gone, so the monthly totals have to
 /// stop with it: otherwise a loan instalment that finished months ago keeps
@@ -88,12 +93,16 @@ double monthlyTotal(
   List<RecurringItem> items, {
   required bool income,
   required DateTime asOf,
+  bool essentialsOnly = false,
 }) {
   var total = 0.0;
   for (final item in items) {
     if (hasEndedBy(item, asOf)) continue;
     if (income && item.amount <= 0) continue;
     if (!income && item.amount >= 0) continue;
+    // The essentials projection keeps the income and drops the discretionary
+    // bills, so the flag narrows the bills and leaves the income alone.
+    if (essentialsOnly && !income && !item.essential) continue;
     total += income ? item.monthlyEquivalent : -item.monthlyEquivalent;
   }
   return total;
