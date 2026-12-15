@@ -127,6 +127,11 @@ class AppState extends ChangeNotifier {
   double get monthlyExpenses =>
       monthlyTotal(_items, income: false, asOf: startDate);
 
+  /// The part of the monthly bills that is marked essential, which is what the
+  /// essentials projection keeps when the discretionary bills are cut.
+  double get monthlyEssentialBills =>
+      monthlyTotal(_items, income: false, asOf: startDate, essentialsOnly: true);
+
   @override
   void notifyListeners() {
     _save();
