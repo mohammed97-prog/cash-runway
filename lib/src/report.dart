@@ -104,4 +104,24 @@ String formatMonthlyReport(List<MonthlySummary> summaries) {
   return buffer.toString();
 }
 
+/// The monthly summary as CSV, one line per month, so the figures on the
+/// reports screen can go into a spreadsheet without being copied by hand. The
+/// lowest balance of each month is carried too, because that is the figure
+/// that says whether the month held.
+String monthlyReportCsv(List<MonthlySummary> summaries) {
+  final buffer = StringBuffer(
+      'month,opening_balance,money_in,money_out,closing_balance,'
+      'lowest_balance\n');
+  for (final s in summaries) {
+    final label = '${s.year}-${s.month.toString().padLeft(2, '0')}';
+    buffer.writeln('$label,'
+        '${s.openingBalance.toStringAsFixed(2)},'
+        '${s.totalIncome.toStringAsFixed(2)},'
+        '${s.totalExpenses.toStringAsFixed(2)},'
+        '${s.closingBalance.toStringAsFixed(2)},'
+        '${s.lowestBalance.toStringAsFixed(2)}');
+  }
+  return buffer.toString();
+}
+
 String _money(double value) => value.toStringAsFixed(2).padLeft(10);
