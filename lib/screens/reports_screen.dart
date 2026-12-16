@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
+import '../src/report.dart';
 import '../format.dart';
 
 class ReportsScreen extends StatelessWidget {
@@ -36,6 +37,14 @@ class ReportsScreen extends StatelessWidget {
                     : 'From one ${state.incomeName} payment to the next, '
                         'which matches the payroll cycle.',
                 child: _PayCycleTable(state: state, cycles: cycles),
+              ),
+              const SizedBox(height: 16),
+              _Section(
+                title: 'Monthly CSV',
+                subtitle: 'The monthly summary as comma separated values, with '
+                    'the lowest balance of each month, ready for a '
+                    'spreadsheet.',
+                child: _CsvBlock(csv: monthlyReportCsv(monthly)),
               ),
               const SizedBox(height: 16),
               _Section(
