@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
+import '../src/pay_cycle.dart';
 import '../src/report.dart';
 import '../format.dart';
 
@@ -37,6 +38,14 @@ class ReportsScreen extends StatelessWidget {
                     : 'From one ${state.incomeName} payment to the next, '
                         'which matches the payroll cycle.',
                 child: _PayCycleTable(state: state, cycles: cycles),
+              ),
+              const SizedBox(height: 16),
+              _Section(
+                title: 'Pay cycle CSV',
+                subtitle: 'One line per cycle from one income payment to the '
+                    'next, with its days, balances and whether the projection '
+                    'reached its end.',
+                child: _CsvBlock(csv: payCycleCsv(cycles)),
               ),
               const SizedBox(height: 16),
               _Section(
