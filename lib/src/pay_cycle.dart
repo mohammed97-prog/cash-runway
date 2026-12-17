@@ -142,3 +142,27 @@ String formatPayCycleReport(List<PayCycle> cycles) {
 }
 
 String _money(double value) => value.toStringAsFixed(2).padLeft(9);
+
+/// The pay cycles as CSV, one line per cycle, so the table on the reports
+/// screen can go into a spreadsheet. A cycle the projection did not finish is
+/// marked incomplete rather than being left looking like a whole one.
+String payCycleCsv(List<PayCycle> cycles) {
+  final buffer = StringBuffer(
+      'start,end,days,complete,opening_balance,money_in,money_out,'
+      'lowest_balance,closing_balance\n');
+  for (final c in cycles) {
+    final days = c.end.difference(c.start).inDays + 1;
+    buffer.writeln('${_csvDate(c.start)},${_csvDate(c.end)},$days,'
+        '${c.complete ? 'yes' : 'no'},'
+        '${c.openingBalance.toStringAsFixed(2)},'
+        '${c.totalIn.toStringAsFixed(2)},'
+        '${c.totalOut.toStringAsFixed(2)},'
+        '${c.lowestBalance.toStringAsFixed(2)},'
+        '${c.closingBalance.toStringAsFixed(2)}');
+  }
+  return buffer.toString();
+}
+
+String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
