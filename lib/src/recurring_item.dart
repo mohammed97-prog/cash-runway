@@ -119,3 +119,25 @@ int _clampedDay(int day, int year, int month) {
   final lastDay = DateTime(year, month + 1, 0).day;
   return day > lastDay ? lastDay : day;
 }
+
+/// The items as CSV, one line per item, in the order the items screen shows
+/// them: name, amount, frequency, first date, last date, whether it is
+/// essential, and the monthly equivalent the screen prints under the amount.
+String itemsCsv(List<RecurringItem> items) {
+  final buffer = StringBuffer(
+      'name,amount,frequency,first_date,last_date,essential,monthly_equivalent\n');
+  for (final item in items) {
+    buffer.writeln('"${item.name.replaceAll('"', '""')}",'
+        '${item.amount.toStringAsFixed(2)},'
+        '${item.frequency.name},'
+        '${_csvDate(item.firstDate)},'
+        '${item.endsOn == null ? '' : _csvDate(item.endsOn!)},'
+        '${item.essential ? 'yes' : 'no'},'
+        '${item.monthlyEquivalent.toStringAsFixed(2)}');
+  }
+  return buffer.toString();
+}
+
+String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
