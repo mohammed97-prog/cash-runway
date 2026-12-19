@@ -23,6 +23,16 @@ class Runway {
   double get lowestBalance =>
       days.map((d) => d.balance).reduce((a, b) => a < b ? a : b);
 
+  /// The day the balance is lowest, the first one when two days tie. It says
+  /// when the money bottoms out, which a single figure cannot.
+  DateTime get lowestDay {
+    var low = days.first;
+    for (final d in days) {
+      if (d.balance < low.balance) low = d;
+    }
+    return low.date;
+  }
+
   /// Balance at the end of the last projected day.
   double get endingBalance => days.last.balance;
 
