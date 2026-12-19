@@ -42,6 +42,7 @@ class ProjectionScreen extends StatelessWidget {
                   _Stat(
                     label: 'Lowest balance',
                     value: money(runway.lowestBalance),
+                    note: 'on ${shortDate(runway.lowestDay)}',
                     tone: runway.lowestBalance < 0 ? _Tone.bad : _Tone.plain,
                   ),
                   _Stat(
@@ -266,10 +267,18 @@ class _SettingsCardState extends State<_SettingsCard> {
 enum _Tone { plain, good, bad }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.tone = _Tone.plain});
+  const _Stat({
+    required this.label,
+    required this.value,
+    this.note,
+    this.tone = _Tone.plain,
+  });
 
   final String label;
   final String value;
+
+  /// A line under the figure, such as the day the lowest balance falls on.
+  final String? note;
   final _Tone tone;
 
   @override
@@ -297,6 +306,10 @@ class _Stat extends StatelessWidget {
                     .titleMedium
                     ?.copyWith(color: color, fontWeight: FontWeight.w600),
               ),
+              if (note != null) ...[
+                const SizedBox(height: 4),
+                Text(note!, style: Theme.of(context).textTheme.bodySmall),
+              ],
             ],
           ),
         ),
