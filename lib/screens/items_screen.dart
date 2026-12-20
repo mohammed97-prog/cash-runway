@@ -5,10 +5,20 @@ import '../app_state.dart';
 import '../format.dart';
 import '../src/recurring_item.dart';
 
-class ItemsScreen extends StatelessWidget {
+class ItemsScreen extends StatefulWidget {
   const ItemsScreen({super.key, required this.state});
 
   final AppState state;
+
+  @override
+  State<ItemsScreen> createState() => _ItemsScreenState();
+}
+
+class _ItemsScreenState extends State<ItemsScreen> {
+  AppState get state => widget.state;
+
+  /// What is typed into the search box above the list.
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -122,11 +132,29 @@ class ItemsScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                 ),
-              for (var i = 0; i < items.length; i++)
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Find an item by name',
+                  isDense: true,
+                ),
+                onChanged: (value) => setState(() => _query = value),
+              ),
+              if (_query.trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    '${itemsMatching(items, _query).length} of '
+                    '${items.length} items match',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              for (final item in itemsMatching(items, _query))
                 _ItemTile(
-                  item: items[i],
-                  onEdit: () => _openForm(context, index: i),
-                  onDelete: () => _confirmDelete(context, i),
+                  item: item,
+                  onEdit: () =>
+                      _openForm(context, index: items.indexOf(item)),
+                  onDelete: () =>
+                      _confirmDelete(context, items.indexOf(item)),
                 ),
             ],
           ),
