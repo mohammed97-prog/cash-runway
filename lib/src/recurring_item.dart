@@ -120,6 +120,18 @@ int _clampedDay(int day, int year, int month) {
   return day > lastDay ? lastDay : day;
 }
 
+/// The items whose name contains [query], ignoring case. An empty query
+/// returns every item, so the search narrows the list without touching the
+/// totals, which stay what the whole set of items comes to.
+List<RecurringItem> itemsMatching(List<RecurringItem> items, String query) {
+  final needle = query.trim().toLowerCase();
+  if (needle.isEmpty) return List.of(items);
+  return [
+    for (final item in items)
+      if (item.name.toLowerCase().contains(needle)) item,
+  ];
+}
+
 /// The items as CSV, one line per item, in the order the items screen shows
 /// them: name, amount, frequency, first date, last date, whether it is
 /// essential, and the monthly equivalent the screen prints under the amount.
