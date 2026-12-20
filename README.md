@@ -4,7 +4,7 @@ Shows how long your money lasts. Enter your balance plus recurring income and bi
 
 ## Status
 
-The projection and reporting logic is finished: 69 unit tests cover it and pass
+The projection and reporting logic is finished: 74 unit tests cover it and pass
 with the plain Dart SDK. The Flutter app on top of it is built and runs: the
 three tabs below were built and opened in a browser from this source, and the
 add and edit dialog was used to add an item.
@@ -26,6 +26,8 @@ when the app is opened again. Nothing leaves the device.
 - An essential flag on a bill, and a second projection that keeps the income
   and the essential bills and drops the rest, so the effect of cutting the
   discretionary ones is on the same screen as the real projection
+- A search on the items list by name, which says how many of the items match
+  and leaves the totals what the whole set comes to
 - The items export as CSV with each item's amount, frequency, first and last
   date, whether it is essential and its monthly equivalent
 - The items screen shows the essential bills as their own monthly figure next
