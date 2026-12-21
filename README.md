@@ -4,7 +4,7 @@ Shows how long your money lasts. Enter your balance plus recurring income and bi
 
 ## Status
 
-The projection and reporting logic is finished: 74 unit tests cover it and pass
+The projection and reporting logic is finished: 84 unit tests cover it and pass
 with the plain Dart SDK. The Flutter app on top of it is built and runs: the
 three tabs below were built and opened in a browser from this source, and the
 add and edit dialog was used to add an item.
@@ -47,6 +47,10 @@ when the app is opened again. Nothing leaves the device.
   the size of any shortfall is visible as one number
 - Daily spend limit: how much can be spent each day and still stay above a
   buffer on every day of the projection
+- What falls due in the next seven days, soonest first: each item's next day
+  inside the window with its amount, and the money in, the money out and the
+  net over the week. A weekly bill appears once, on its next day, because the
+  question is what is coming, not what the month holds
 - Pay cycle report: money in, money out, lowest balance and closing balance
   from one salary payment to the next, which matches the payroll cycle
 - The items and the settings are kept in the browser, so a reload or a closed
@@ -62,8 +66,8 @@ Three tabs:
 - **Projection** takes the opening balance, the buffer to keep and the horizon,
   then shows the first day below zero, the lowest balance and the day it falls
   on, the ending balance,
-  the daily spend limit, a balance chart with the buffer and zero lines, and
-  the next fourteen days.
+  the daily spend limit, what falls due in the next seven days with its net,
+  a balance chart with the buffer and zero lines, and the next fourteen days.
 - **Reports** shows the monthly summary with a CSV of the monthly figures
   including each month's lowest balance, the pay cycle table with a CSV of its
   own, and the day by day CSV with a copy button.
