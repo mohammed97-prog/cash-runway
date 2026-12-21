@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../format.dart';
+import '../src/recurring_item.dart';
 import '../src/runway.dart';
+import '../src/upcoming.dart';
 import '../widgets/balance_chart.dart';
 
 class ProjectionScreen extends StatelessWidget {
@@ -105,6 +107,8 @@ class ProjectionScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              _UpcomingCard(items: state.items),
               const SizedBox(height: 16),
               Card(
                 child: Padding(
@@ -385,6 +389,71 @@ class _DayList extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What falls due in the next seven days: the dates the projection chart shows
+/// but cannot name.
+class _UpcomingCard extends StatelessWidget {
+  const _UpcomingCard({required this.items});
+
+  final List<RecurringItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final week = upcomingDue(items, DateTime.now(), 7);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Coming up in the next 7 days',
+                style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              week.count == 0
+                  ? 'Nothing falls due before ${shortDate(week.to)}.'
+                  : '${week.count} ${week.count == 1 ? 'item' : 'items'} by '
+                      '${shortDate(week.to)}: ${money(week.moneyIn)} in, '
+                      '${money(week.moneyOut)} out, net ${money(week.net)}.',
+              style: theme.textTheme.bodySmall,
+            ),
+            if (week.count > 0) ...[
+              const SizedBox(height: 12),
+              for (final entry in week.items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 110,
+                        child: Text(shortDate(entry.date),
+                            style: theme.textTheme.bodySmall),
+                      ),
+                      Expanded(
+                        child: Text(entry.item.name,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall),
+                      ),
+                      Text(
+                        money(entry.amount),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: entry.amount >= 0
+                              ? Colors.green.shade700
+                              : theme.colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
       ),
