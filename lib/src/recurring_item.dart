@@ -153,3 +153,21 @@ String itemsCsv(List<RecurringItem> items) {
 String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
+
+/// The first day on or after [from] that the item is charged or paid, or null
+/// when it has already ended or never falls again.
+///
+/// The items list carries the first date and the last date, which say where an
+/// item started and where it stops, not when the next one comes out. The days
+/// are walked rather than worked out from the frequency, so a monthly item
+/// anchored to the 31st is found on the last day of a short month, exactly as
+/// the projection charges it.
+DateTime? nextDueOn(RecurringItem item, DateTime from) {
+  final start = DateTime(from.year, from.month, from.day);
+  for (var i = 0; i < 400; i++) {
+    final day = DateTime(start.year, start.month, start.day + i);
+    if (hasEndedBy(item, day)) return null;
+    if (item.occursOn(day)) return day;
+  }
+  return null;
+}
