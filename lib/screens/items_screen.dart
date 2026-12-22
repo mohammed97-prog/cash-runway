@@ -273,7 +273,8 @@ class _ItemTile extends StatelessWidget {
           '${frequencyLabel(item.frequency)} from '
           '${shortDate(item.firstDate)}'
           '${item.endsOn == null ? '' : ' until ${shortDate(item.endsOn!)}'}'
-          '${item.essential ? ' · essential' : ''}',
+          '${item.essential ? ' · essential' : ''}'
+          '${nextDueOn(item, DateTime.now()) == null ? ' · ended' : ' · next ${shortDate(nextDueOn(item, DateTime.now())!)}'}',
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
