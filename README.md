@@ -4,7 +4,7 @@ Shows how long your money lasts. Enter your balance plus recurring income and bi
 
 ## Status
 
-The projection and reporting logic is finished: 91 unit tests cover it and pass
+The projection and reporting logic is finished: 94 unit tests cover it and pass
 with the plain Dart SDK. The Flutter app on top of it is built and runs: the
 three tabs below were built and opened in a browser from this source, and the
 add and edit dialog was used to add an item.
@@ -26,6 +26,8 @@ when the app is opened again. Nothing leaves the device.
 - An essential flag on a bill, and a second projection that keeps the income
   and the essential bills and drops the rest, so the effect of cutting the
   discretionary ones is on the same screen as the real projection
+- The next seven days as CSV, one line per item with its date and amount and
+  the net, with a copy button on the projection tab
 - Each item on the list says when it next falls due, or that it has ended, so
   the list answers the question the first and last dates leave open
 - A search on the items list by name, which says how many of the items match
