@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../format.dart';
@@ -413,8 +414,27 @@ class _UpcomingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Coming up in the next 7 days',
-                style: theme.textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Coming up in the next 7 days',
+                      style: theme.textTheme.titleMedium),
+                ),
+                if (week.count > 0)
+                  TextButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(
+                          ClipboardData(text: upcomingCsv(week)));
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Week CSV copied')),
+                      );
+                    },
+                    icon: const Icon(Icons.copy, size: 18),
+                    label: const Text('Copy CSV'),
+                  ),
+              ],
+            ),
             const SizedBox(height: 4),
             Text(
               week.count == 0
