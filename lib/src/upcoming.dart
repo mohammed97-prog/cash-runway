@@ -69,3 +69,21 @@ Upcoming upcomingDue(List<RecurringItem> items, DateTime from, int days) {
   });
   return Upcoming(from: start, to: to, items: found);
 }
+
+/// The window as CSV: one line per item with its date, its name and its
+/// amount, then the net for the window. A window that is read on the screen
+/// and then needed in a message or a spreadsheet is the same list either way.
+String upcomingCsv(Upcoming upcoming) {
+  final buffer = StringBuffer('date,name,amount\n');
+  for (final entry in upcoming.items) {
+    buffer.writeln('${_csvDate(entry.date)},'
+        '"${entry.item.name.replaceAll('"', '""')}",'
+        '${entry.amount.toStringAsFixed(2)}');
+  }
+  buffer.writeln('total,,${upcoming.net.toStringAsFixed(2)}');
+  return buffer.toString();
+}
+
+String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
