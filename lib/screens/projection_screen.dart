@@ -111,6 +111,7 @@ class ProjectionScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _UpcomingCard(items: state.items),
               const SizedBox(height: 16),
+              _EndingCard(items: state.items, horizon: state.horizonDays),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -474,6 +475,62 @@ class _UpcomingCard extends StatelessWidget {
                   ),
                 ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The bills that stop inside the projection, which is why the bills fall away
+/// partway through the window.
+class _EndingCard extends StatelessWidget {
+  const _EndingCard({required this.items, required this.horizon});
+
+  final List<RecurringItem> items;
+  final int horizon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ending = itemsEndingWithin(items, DateTime.now(), horizon);
+    if (ending.isEmpty) return const SizedBox.shrink();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Bills that stop inside the projection',
+                style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              '${ending.length} ${ending.length == 1 ? 'item ends' : 'items end'} '
+              'within $horizon days, so the projection stops carrying them and '
+              'the bills fall away:',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            for (final entry in ending)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 110,
+                      child: Text(shortDate(entry.lastDay),
+                          style: theme.textTheme.bodySmall),
+                    ),
+                    Expanded(
+                      child: Text(entry.item.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall),
+                    ),
+                    Text(money(entry.item.amount),
+                        style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
