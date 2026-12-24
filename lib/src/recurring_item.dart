@@ -171,3 +171,37 @@ DateTime? nextDueOn(RecurringItem item, DateTime from) {
   }
   return null;
 }
+
+/// One item that stops inside the window, with the day it stops.
+class EndingItem {
+  const EndingItem({required this.item, required this.lastDay});
+
+  final RecurringItem item;
+  final DateTime lastDay;
+}
+
+/// The items whose last payment falls between [from] and [days] days after it,
+/// soonest first.
+///
+/// The projection stops carrying an item once it has ended, so the bills drop
+/// partway through the window and the chart shows the fall without saying why.
+/// This is the list that explains it, and it is also what a reader wants
+/// before deciding the horizon: which bills are about to leave.
+List<EndingItem> itemsEndingWithin(
+    List<RecurringItem> items, DateTime from, int days) {
+  final start = DateTime(from.year, from.month, from.day);
+  final end = DateTime(start.year, start.month, start.day + days);
+  final out = <EndingItem>[];
+  for (final item in items) {
+    final ends = item.endsOn;
+    if (ends == null) continue;
+    final last = DateTime(ends.year, ends.month, ends.day);
+    if (last.isBefore(start) || last.isAfter(end)) continue;
+    out.add(EndingItem(item: item, lastDay: last));
+  }
+  out.sort((a, b) {
+    final byDate = a.lastDay.compareTo(b.lastDay);
+    return byDate != 0 ? byDate : a.item.name.compareTo(b.item.name);
+  });
+  return out;
+}
