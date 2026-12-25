@@ -53,6 +53,10 @@ class ProjectionScreen extends StatelessWidget {
                     value: money(runway.endingBalance),
                   ),
                   _Stat(
+                    label: 'The month leaves',
+                    value: money(monthlyNet(state.items, DateTime.now())),
+                  ),
+                  _Stat(
                     label: 'Safe to spend per day',
                     value: money(spend),
                   ),
