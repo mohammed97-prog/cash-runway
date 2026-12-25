@@ -205,3 +205,13 @@ List<EndingItem> itemsEndingWithin(
   });
   return out;
 }
+
+/// What the month leaves once every item still running has been paid: the
+/// income less the bills, both at their monthly equivalent.
+///
+/// The two totals are printed separately on the items screen; this is the
+/// figure between them, which says whether the month adds to the balance or
+/// takes from it before any one off spending is counted.
+double monthlyNet(List<RecurringItem> items, DateTime asOf) =>
+    monthlyTotal(items, income: true, asOf: asOf) -
+    monthlyTotal(items, income: false, asOf: asOf);
