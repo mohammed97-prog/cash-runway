@@ -4,7 +4,7 @@ Shows how long your money lasts. Enter your balance plus recurring income and bi
 
 ## Status
 
-The projection and reporting logic is finished: 103 unit tests cover it and pass
+The projection and reporting logic is finished: 105 unit tests cover it and pass
 with the plain Dart SDK. The Flutter app on top of it is built and runs: the
 three tabs below were built and opened in a browser from this source, and the
 add and edit dialog was used to add an item.
@@ -51,7 +51,8 @@ when the app is opened again. Nothing leaves the device.
 - Monthly summary report: opening balance, income, expenses and closing balance per month
 - Safety buffer: first day the balance would fall below a minimum you set, not just below zero
 - Ending balance of the projection and the number of days below a threshold
-- CSV export of the day by day projection for a spreadsheet
+- CSV export of the day by day projection for a spreadsheet, with each day's
+  balance and the change from the day before it
 - Debit balance days: the negative balances added up over the projection, so
   the size of any shortfall is visible as one number
 - Daily spend limit: how much can be spent each day and still stay above a
