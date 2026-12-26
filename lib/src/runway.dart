@@ -74,11 +74,20 @@ class Runway {
     return limit < 0 ? 0 : limit;
   }
 
-  /// The projection as CSV: one line per day, `date,balance`.
+  /// The projection as CSV: one line per day, `date,balance,change`.
+  ///
+  /// The change is that day's movement, the balance less the day before it.
+  /// The first day has no day before it in the file, so its change is left
+  /// empty rather than guessed from a starting balance the file does not hold.
   String toCsv() {
-    final buffer = StringBuffer('date,balance\n');
+    final buffer = StringBuffer('date,balance,change\n');
+    double? previous;
     for (final d in days) {
-      buffer.writeln('${isoDate(d.date)},${d.balance.toStringAsFixed(2)}');
+      final change =
+          previous == null ? '' : (d.balance - previous).toStringAsFixed(2);
+      buffer.writeln(
+          '${isoDate(d.date)},${d.balance.toStringAsFixed(2)},$change');
+      previous = d.balance;
     }
     return buffer.toString();
   }
