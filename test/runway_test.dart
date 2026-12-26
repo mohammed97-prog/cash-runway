@@ -108,9 +108,9 @@ void main() {
       );
       final lines = runway.toCsv().trim().split('\n');
       expect(lines.length, 4);
-      expect(lines.first, 'date,balance');
-      expect(lines[1], '2026-03-01,90.00');
-      expect(lines[3], '2026-03-03,90.00');
+      expect(lines.first, 'date,balance,change');
+      expect(lines[1], '2026-03-01,90.00,');
+      expect(lines[3], '2026-03-03,90.00,0.00');
     });
   });
 
