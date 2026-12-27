@@ -349,20 +349,27 @@ class _DayList extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            for (final day in days)
+            for (var i = 0; i < days.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
                   children: [
-                    SizedBox(width: 130, child: Text(shortDate(day.date))),
+                    SizedBox(width: 130, child: Text(shortDate(days[i].date))),
+                    SizedBox(
+                      width: 78,
+                      child: Text(
+                        _changeText(runway.changeAt(i)),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
                     Expanded(
                       child: Text(
-                        money(day.balance),
+                        money(days[i].balance),
                         textAlign: TextAlign.right,
                         style: TextStyle(
-                          color: day.balance < 0
+                          color: days[i].balance < 0
                               ? Theme.of(context).colorScheme.error
-                              : day.balance < buffer
+                              : days[i].balance < buffer
                                   ? Colors.amber.shade900
                                   : null,
                           fontWeight: FontWeight.w500,
@@ -371,15 +378,15 @@ class _DayList extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Icon(
-                      day.balance < 0
+                      days[i].balance < 0
                           ? Icons.error_outline
-                          : day.balance < buffer
+                          : days[i].balance < buffer
                               ? Icons.warning_amber_outlined
                               : Icons.check_circle_outline,
                       size: 16,
-                      color: day.balance < 0
+                      color: days[i].balance < 0
                           ? Theme.of(context).colorScheme.error
-                          : day.balance < buffer
+                          : days[i].balance < buffer
                               ? Colors.amber.shade900
                               : Colors.green.shade700,
                     ),
@@ -540,4 +547,13 @@ class _EndingCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The change from the day before, with its sign, or an empty string on the
+/// first day of the window.
+String _changeText(double? change) {
+  if (change == null) return '';
+  if (change == 0) return '0.00';
+  final sign = change > 0 ? '+' : '';
+  return '$sign${change.toStringAsFixed(2)}';
 }
