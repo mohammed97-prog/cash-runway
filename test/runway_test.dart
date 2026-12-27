@@ -114,6 +114,25 @@ void main() {
     });
   });
 
+  test('changeAt is the difference from the day before', () {
+    final runway = project(
+      startingBalance: 100,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 3,
+      items: [
+        RecurringItem(
+          name: 'Gym',
+          amount: -10,
+          frequency: Frequency.once,
+          firstDate: DateTime(2026, 3, 2),
+        ),
+      ],
+    );
+    expect(runway.changeAt(0), isNull);
+    expect(runway.changeAt(1), -10);
+    expect(runway.changeAt(2), 0);
+  });
+
   test('endingBalance is the balance on the last day', () {
     final runway = project(
       startingBalance: 100,
