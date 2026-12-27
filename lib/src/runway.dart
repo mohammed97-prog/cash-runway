@@ -79,6 +79,14 @@ class Runway {
   /// The change is that day's movement, the balance less the day before it.
   /// The first day has no day before it in the file, so its change is left
   /// empty rather than guessed from a starting balance the file does not hold.
+  /// The change in the balance from the day before the day at [index], or null
+  /// for the first day, which has nothing before it. The same figure the CSV
+  /// carries, so the screen and the file agree.
+  double? changeAt(int index) {
+    if (index <= 0 || index >= days.length) return null;
+    return days[index].balance - days[index - 1].balance;
+  }
+
   String toCsv() {
     final buffer = StringBuffer('date,balance,change\n');
     double? previous;
