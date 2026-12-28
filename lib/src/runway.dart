@@ -87,6 +87,32 @@ class Runway {
     return days[index].balance - days[index - 1].balance;
   }
 
+  /// The largest drop from one day to the next, as a positive amount, or 0
+  /// when the balance never falls. The month's bills show up here as one
+  /// figure, which is what a reader asks for when a month is heavier than usual.
+  double get biggestFall {
+    var fall = 0.0;
+    for (var i = 1; i < days.length; i++) {
+      final drop = days[i - 1].balance - days[i].balance;
+      if (drop > fall) fall = drop;
+    }
+    return fall;
+  }
+
+  /// The day the biggest fall lands on, or null when the balance never falls.
+  DayBalance? get biggestFallDay {
+    DayBalance? worst;
+    var fall = 0.0;
+    for (var i = 1; i < days.length; i++) {
+      final drop = days[i - 1].balance - days[i].balance;
+      if (drop > fall) {
+        fall = drop;
+        worst = days[i];
+      }
+    }
+    return worst;
+  }
+
   String toCsv() {
     final buffer = StringBuffer('date,balance,change\n');
     double? previous;
