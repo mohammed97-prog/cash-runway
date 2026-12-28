@@ -129,7 +129,10 @@ class ProjectionScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         'The amber line is the buffer of ${money(state.buffer)}, '
-                        'the red line is zero.',
+                        'the red line is zero.'
+                        '${runway.biggestFallDay == null ? '' : ' The biggest '
+                            'fall is ${money(runway.biggestFall)} on '
+                            '${shortDate(runway.biggestFallDay!.date)}.'}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
