@@ -114,6 +114,40 @@ void main() {
     });
   });
 
+  test('biggestFall is the largest drop and the day it lands on', () {
+    final runway = project(
+      startingBalance: 1000,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 4,
+      items: [
+        RecurringItem(
+          name: 'Rent',
+          amount: -400,
+          frequency: Frequency.once,
+          firstDate: DateTime(2026, 3, 2),
+        ),
+        RecurringItem(
+          name: 'Repair',
+          amount: -150,
+          frequency: Frequency.once,
+          firstDate: DateTime(2026, 3, 3),
+        ),
+      ],
+    );
+    expect(runway.biggestFall, 400);
+    expect(runway.biggestFallDay?.date, DateTime(2026, 3, 2));
+  });
+
+  test('a balance that never falls has no biggest fall', () {
+    final runway = project(
+        startingBalance: 500,
+        items: const [],
+        start: DateTime(2026, 3, 1),
+        horizonDays: 3);
+    expect(runway.biggestFall, 0);
+    expect(runway.biggestFallDay, isNull);
+  });
+
   test('changeAt is the difference from the day before', () {
     final runway = project(
       startingBalance: 100,
