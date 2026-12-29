@@ -111,7 +111,8 @@ String formatMonthlyReport(List<MonthlySummary> summaries) {
 String monthlyReportCsv(List<MonthlySummary> summaries) {
   final buffer = StringBuffer(
       'month,opening_balance,money_in,money_out,closing_balance,'
-      'lowest_balance\n');
+      'lowest_balance,change\n');
+  double? previous;
   for (final s in summaries) {
     final label = '${s.year}-${s.month.toString().padLeft(2, '0')}';
     buffer.writeln('$label,'
@@ -119,7 +120,9 @@ String monthlyReportCsv(List<MonthlySummary> summaries) {
         '${s.totalIncome.toStringAsFixed(2)},'
         '${s.totalExpenses.toStringAsFixed(2)},'
         '${s.closingBalance.toStringAsFixed(2)},'
-        '${s.lowestBalance.toStringAsFixed(2)}');
+        '${s.lowestBalance.toStringAsFixed(2)},'
+        '${previous == null ? '' : (s.closingBalance - previous).toStringAsFixed(2)}');
+    previous = s.closingBalance;
   }
   return buffer.toString();
 }
