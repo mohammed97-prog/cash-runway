@@ -132,7 +132,10 @@ class ProjectionScreen extends StatelessWidget {
                         'the red line is zero.'
                         '${runway.biggestFallDay == null ? '' : ' The biggest '
                             'fall is ${money(runway.biggestFall)} on '
-                            '${shortDate(runway.biggestFallDay!.date)}.'}',
+                            '${shortDate(runway.biggestFallDay!.date)}.'}'
+                        '${runway.firstBelowBuffer(state.buffer) == null ? '' : ' The '
+                            'buffer is gone on '
+                            '${shortDate(runway.firstBelowBuffer(state.buffer)!.date)}.'}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
