@@ -87,6 +87,15 @@ class Runway {
     return days[index].balance - days[index - 1].balance;
   }
 
+  /// The first day the balance falls below [buffer], which is the day the
+  /// cushion is gone even though the account is still in credit.
+  DayBalance? firstBelowBuffer(double buffer) {
+    for (final d in days) {
+      if (d.balance < buffer) return d;
+    }
+    return null;
+  }
+
   /// The largest drop from one day to the next, as a positive amount, or 0
   /// when the balance never falls. The month's bills show up here as one
   /// figure, which is what a reader asks for when a month is heavier than usual.
