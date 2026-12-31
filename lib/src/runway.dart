@@ -96,6 +96,11 @@ class Runway {
     return null;
   }
 
+  /// How many days of the projection end below [buffer], which says how long
+  /// the cushion is gone rather than only when it goes.
+  int daysBelowBuffer(double buffer) =>
+      days.where((d) => d.balance < buffer).length;
+
   /// The largest drop from one day to the next, as a positive amount, or 0
   /// when the balance never falls. The month's bills show up here as one
   /// figure, which is what a reader asks for when a month is heavier than usual.
