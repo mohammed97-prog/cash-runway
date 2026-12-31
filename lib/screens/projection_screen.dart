@@ -135,7 +135,9 @@ class ProjectionScreen extends StatelessWidget {
                             '${shortDate(runway.biggestFallDay!.date)}.'}'
                         '${runway.firstBelowBuffer(state.buffer) == null ? '' : ' The '
                             'buffer is gone on '
-                            '${shortDate(runway.firstBelowBuffer(state.buffer)!.date)}.'}',
+                            '${shortDate(runway.firstBelowBuffer(state.buffer)!.date)} '
+                            'and stays gone for '
+                            '${runway.daysBelowBuffer(state.buffer)} days.'}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
