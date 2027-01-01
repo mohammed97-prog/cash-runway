@@ -96,6 +96,16 @@ class Runway {
     return null;
   }
 
+  /// The first day the balance falls below zero after [from], which is the
+  /// shortfall that still lies ahead rather than the one already behind you.
+  DateTime? firstShortfallAfter(DateTime from) {
+    for (final d in days) {
+      if (d.date.isBefore(from)) continue;
+      if (d.balance < 0) return d.date;
+    }
+    return null;
+  }
+
   /// How many days of the projection end below [buffer], which says how long
   /// the cushion is gone rather than only when it goes.
   int daysBelowBuffer(double buffer) =>
