@@ -29,4 +29,24 @@ void main() {
         horizonDays: 2);
     expect(runway.firstBelowBuffer(500)?.date, DateTime(2026, 3, 1));
   });
+
+  test('the first shortfall after a date is the one still ahead', () {
+    final runway = project(
+      startingBalance: 1000,
+      start: DateTime(2026, 3, 1),
+      horizonDays: 6,
+      items: [
+        RecurringItem(
+          name: 'Rent',
+          amount: -1200,
+          frequency: Frequency.once,
+          firstDate: DateTime(2026, 3, 3),
+        ),
+      ],
+    );
+    expect(runway.firstShortfallAfter(DateTime(2026, 3, 1)),
+        DateTime(2026, 3, 3));
+    // Past the end of the projection there is nothing ahead to report.
+    expect(runway.firstShortfallAfter(DateTime(2026, 3, 7)), isNull);
+  });
 }
