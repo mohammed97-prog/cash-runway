@@ -353,6 +353,11 @@ class _DayList extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
+              runway.summaryText(),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
               'The next ${days.length} days',
               style: Theme.of(context).textTheme.titleMedium,
             ),
