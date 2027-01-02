@@ -96,6 +96,19 @@ class Runway {
     return null;
   }
 
+  /// The projection in one line, for a heading or a message: the lowest balance
+  /// and its day, where it ends, and the first day below zero when there is one.
+  String summaryText() {
+    if (days.isEmpty) return 'No days projected';
+    final short = firstShortfall;
+    final parts = [
+      'Lowest ${lowestBalance.toStringAsFixed(2)} on ${isoDate(lowestDay)}',
+      'ends at ${endingBalance.toStringAsFixed(2)}',
+      if (short != null) 'below zero from ${isoDate(short)}',
+    ];
+    return parts.join(', ');
+  }
+
   /// The first day the balance falls below zero after [from], which is the
   /// shortfall that still lies ahead rather than the one already behind you.
   DateTime? firstShortfallAfter(DateTime from) {
